@@ -120,7 +120,6 @@ export type InitializeUrlStateParams = {
   organization: Organization;
   queryParams: Location['query'];
   router: InjectedRouter;
-  shouldEnforceSingleProject: boolean;
   defaultSelection?: Partial<PageFilters>;
   forceProject?: MinimalProject | null;
   /**
@@ -172,7 +171,6 @@ export function initializeUrlState({
   maxPickableDays,
   shouldPersist = true,
   shouldForceProject,
-  shouldEnforceSingleProject,
   defaultSelection,
   forceProject,
   showAbsolute = true,
@@ -220,7 +218,7 @@ export function initializeUrlState({
    */
   function validateProjectId(projectId: number): boolean {
     if (projectId === ALL_ACCESS_PROJECTS) {
-      return !shouldEnforceSingleProject;
+      return true;
     }
 
     return (
@@ -305,9 +303,8 @@ export function initializeUrlState({
   // regardless if user has access to multi projects
   if (shouldForceProject && forceProject) {
     newProject = [getProjectIdFromProject(forceProject)];
-  } else if (shouldEnforceSingleProject && !shouldForceProject) {
-    // If user does not have access to `global-views` (e.g. multi project
-    // select) *and* there is no `project` URL parameter, then we update URL
+  } else if (!shouldForceProject) {
+    // If there is no `project` URL parameter, then we update URL
     // params with:
     //
     //  1) the first project from the list of requested projects from URL params
